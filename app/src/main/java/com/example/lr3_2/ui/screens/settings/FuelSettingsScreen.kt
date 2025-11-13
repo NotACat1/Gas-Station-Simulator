@@ -62,115 +62,122 @@ fun FuelSettingsScreen(
             )
         }
     ) { padding ->
-        LazyColumn(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(24.dp)
+                .padding(horizontal = 16.dp)
         ) {
+            Spacer(Modifier.height(16.dp))
 
-            item {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    elevation = CardDefaults.cardElevation(4.dp)
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                elevation = CardDefaults.cardElevation(4.dp)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp)
                 ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp)
-                    ) {
-                        Text(
-                            "Добавление/редактирование топлива",
-                            style = MaterialTheme.typography.titleMedium
-                        )
-                        Spacer(Modifier.height(8.dp))
-                        OutlinedTextField(
-                            value = fuelName,
-                            onValueChange = {
-                                fuelName = it
-                                viewModel.clearError()
-                            },
-                            label = { Text("Название топлива (АИ-92, ДТ и т.п.)") },
-                            modifier = Modifier.fillMaxWidth(),
-                            singleLine = true,
-                            isError = uiState.error?.contains("Название") == true
-                        )
-                        Spacer(Modifier.height(8.dp))
-                        OutlinedTextField(
-                            value = fuelPrice,
-                            onValueChange = {
-                                fuelPrice = it
-                                viewModel.clearError()
-                            },
-                            label = { Text("Цена за литр, ₽") },
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            modifier = Modifier.fillMaxWidth(),
-                            singleLine = true,
-                            isError = uiState.error?.contains("Цена") == true
-                        )
+                    Text(
+                        "Добавление/редактирование топлива",
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = fuelName,
+                        onValueChange = {
+                            fuelName = it
+                            viewModel.clearError()
+                        },
+                        label = { Text("Название топлива (АИ-92, ДТ и т.п.)") },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        isError = uiState.error?.contains("Название") == true
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = fuelPrice,
+                        onValueChange = {
+                            fuelPrice = it
+                            viewModel.clearError()
+                        },
+                        label = { Text("Цена за литр, ₽") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        isError = uiState.error?.contains("Цена") == true
+                    )
 
-                        uiState.error?.let {
-                            Spacer(Modifier.height(4.dp))
+                    uiState.error?.let {
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = it,
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+
+                    Spacer(Modifier.height(16.dp))
+                    Button(
+                        onClick = {
+                            viewModel.saveFuelType(fuelName, fuelPrice) {
+                                fuelName = ""
+                                fuelPrice = ""
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        enabled = fuelName.isNotBlank() && fuelPrice.isNotBlank()
+                    ) {
+                        Text("Сохранить")
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(16.dp))
+
+            Text(
+                "Список доступных видов топлива",
+                style = MaterialTheme.typography.titleMedium
+            )
+
+            LazyColumn(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(fuelTypes) { fuel ->
+                    FuelTypeItem(
+                        fuel = fuel,
+                        onEdit = {
+                            fuelName = fuel.name
+                            fuelPrice = "%.2f".format(fuel.pricePerLiter)
+                            viewModel.clearError()
+                        },
+                        onDelete = { showDeleteDialog = fuel }
+                    )
+                }
+
+                if (fuelTypes.isEmpty()) {
+                    item {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 32.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
                             Text(
-                                text = it,
-                                color = MaterialTheme.colorScheme.error,
-                                style = MaterialTheme.typography.bodySmall
+                                text = "Пока нет добавленных видов топлива",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-
-                        Spacer(Modifier.height(16.dp))
-                        Button(
-                            onClick = {
-                                viewModel.saveFuelType(fuelName, fuelPrice) {
-                                    fuelName = ""
-                                    fuelPrice = ""
-                                }
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                            enabled = fuelName.isNotBlank() && fuelPrice.isNotBlank()
-                        ) {
-                            Text("Сохранить")
-                        }
                     }
                 }
             }
 
-            item {
-                Text(
-                    "Список доступных видов топлива",
-                    style = MaterialTheme.typography.titleMedium
-                )
-            }
-
-            items(fuelTypes) { fuel ->
-                FuelTypeItem(
-                    fuel = fuel,
-                    onEdit = {
-                        fuelName = fuel.name
-                        fuelPrice = "%.2f".format(fuel.pricePerLiter)
-                        viewModel.clearError()
-                    },
-                    onDelete = { showDeleteDialog = fuel }
-                )
-            }
-
-            if (fuelTypes.isEmpty()) {
-                item {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 32.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = "Пока нет добавленных видов топлива",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            }
+            Spacer(Modifier.height(16.dp))
         }
     }
 

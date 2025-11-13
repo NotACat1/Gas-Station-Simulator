@@ -100,188 +100,192 @@ fun ActiveShiftScreen(
             )
         }
     ) { padding ->
-        LazyColumn(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(24.dp)
+                .padding(horizontal = 16.dp)
         ) {
-            item {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    elevation = CardDefaults.cardElevation(4.dp)
+            Spacer(Modifier.height(16.dp))
+
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                elevation = CardDefaults.cardElevation(4.dp)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp)
                 ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp)
+                    Text(
+                        if (editingSale == null) "Новый заказ" else "Редактирование заказа",
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    Spacer(Modifier.height(8.dp))
+
+                    // Выбор топлива
+                    ExposedDropdownMenuBox(
+                        expanded = expanded,
+                        onExpandedChange = { expanded = !expanded }
                     ) {
-                        Text(
-                            if (editingSale == null) "Новый заказ" else "Редактирование заказа",
-                            style = MaterialTheme.typography.titleMedium
-                        )
-                        Spacer(Modifier.height(8.dp))
-
-                        // Выбор топлива
-                        ExposedDropdownMenuBox(
-                            expanded = expanded,
-                            onExpandedChange = { expanded = !expanded }
-                        ) {
-                            OutlinedTextField(
-                                value = selectedFuel?.name ?: "Выберите топливо",
-                                onValueChange = {},
-                                readOnly = true,
-                                trailingIcon = {
-                                    ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
-                                },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .menuAnchor(
-                                        type = ExposedDropdownMenuAnchorType.PrimaryNotEditable,
-                                        enabled = true
-                                    )
-                            )
-                            ExposedDropdownMenu(
-                                expanded = expanded,
-                                onDismissRequest = { expanded = false }
-                            ) {
-                                fuelTypes.forEach { fuel ->
-                                    DropdownMenuItem(
-                                        text = {
-                                            Text(
-                                                "${fuel.name} (${String.format("%.2f ₽/л", fuel.pricePerLiter)})"
-                                            )
-                                        },
-                                        onClick = {
-                                            selectedFuel = fuel
-                                            expanded = false
-                                            viewModel.clearSaleUiState()
-                                        }
-                                    )
-                                }
-                            }
-                        }
-
-                        Spacer(Modifier.height(8.dp))
-
                         OutlinedTextField(
-                            value = liters,
-                            onValueChange = {
-                                liters = it
-                                viewModel.clearSaleUiState()
+                            value = selectedFuel?.name ?: "Выберите топливо",
+                            onValueChange = {},
+                            readOnly = true,
+                            trailingIcon = {
+                                ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
                             },
-                            label = { Text("Количество литров") },
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            modifier = Modifier.fillMaxWidth(),
-                            singleLine = true
-                        )
-
-                        Spacer(Modifier.height(12.dp))
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Button(
-                                onClick = {
-                                    viewModel.saveSale(selectedFuel, liters)
-                                },
-                                modifier = Modifier.weight(1f),
-                                enabled = selectedFuel != null && (liters.toDoubleOrNull() ?: 0.0) > 0
-                            ) {
-                                Text(if (editingSale == null) "Добавить" else "Сохранить")
-                            }
-
-                            if (editingSale != null) {
-                                OutlinedButton(
-                                    onClick = { viewModel.cancelEditing() },
-                                    modifier = Modifier.weight(1f)
-                                ) {
-                                    Text("Отмена")
-                                }
-                            }
-                        }
-
-                        Spacer(Modifier.height(8.dp))
-
-                        // Сообщения об успехе / ошибке
-                        when {
-                            saleState.error != null -> {
-                                AssistChip(
-                                    onClick = { },
-                                    label = { Text(saleState.error!!) },
-                                    colors = AssistChipDefaults.assistChipColors(
-                                        containerColor = MaterialTheme.colorScheme.errorContainer,
-                                        labelColor = MaterialTheme.colorScheme.onErrorContainer
-                                    )
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .menuAnchor(
+                                    type = ExposedDropdownMenuAnchorType.PrimaryNotEditable,
+                                    enabled = true
                                 )
-                            }
-
-                            saleState.isSuccess -> {
-                                AssistChip(
-                                    onClick = { },
-                                    label = {
+                        )
+                        ExposedDropdownMenu(
+                            expanded = expanded,
+                            onDismissRequest = { expanded = false }
+                        ) {
+                            fuelTypes.forEach { fuel ->
+                                DropdownMenuItem(
+                                    text = {
                                         Text(
-                                            if (editingSale == null)
-                                                "Заказ успешно добавлен!"
-                                            else
-                                                "Заказ обновлён!"
+                                            "${fuel.name} (${String.format("%.2f ₽/л", fuel.pricePerLiter)})"
                                         )
                                     },
-                                    colors = AssistChipDefaults.assistChipColors(
-                                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                                        labelColor = MaterialTheme.colorScheme.onPrimaryContainer
-                                    )
+                                    onClick = {
+                                        selectedFuel = fuel
+                                        expanded = false
+                                        viewModel.clearSaleUiState()
+                                    }
                                 )
                             }
+                        }
+                    }
+
+                    Spacer(Modifier.height(8.dp))
+
+                    OutlinedTextField(
+                        value = liters,
+                        onValueChange = {
+                            liters = it
+                            viewModel.clearSaleUiState()
+                        },
+                        label = { Text("Количество литров") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true
+                    )
+
+                    Spacer(Modifier.height(12.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Button(
+                            onClick = {
+                                viewModel.saveSale(selectedFuel, liters)
+                            },
+                            modifier = Modifier.weight(1f),
+                            enabled = selectedFuel != null && (liters.toDoubleOrNull() ?: 0.0) > 0
+                        ) {
+                            Text(if (editingSale == null) "Добавить" else "Сохранить")
+                        }
+
+                        if (editingSale != null) {
+                            OutlinedButton(
+                                onClick = { viewModel.cancelEditing() },
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text("Отмена")
+                            }
+                        }
+                    }
+
+                    Spacer(Modifier.height(8.dp))
+
+                    // Сообщения об успехе / ошибке
+                    when {
+                        saleState.error != null -> {
+                            AssistChip(
+                                onClick = { },
+                                label = { Text(saleState.error!!) },
+                                colors = AssistChipDefaults.assistChipColors(
+                                    containerColor = MaterialTheme.colorScheme.errorContainer,
+                                    labelColor = MaterialTheme.colorScheme.onErrorContainer
+                                )
+                            )
+                        }
+
+                        saleState.isSuccess -> {
+                            AssistChip(
+                                onClick = { },
+                                label = {
+                                    Text(
+                                        if (editingSale == null)
+                                            "Заказ успешно добавлен!"
+                                        else
+                                            "Заказ обновлён!"
+                                    )
+                                },
+                                colors = AssistChipDefaults.assistChipColors(
+                                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    labelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                )
+                            )
                         }
                     }
                 }
             }
 
-            item {
-                Text(
-                    "Заказы в смене",
-                    style = MaterialTheme.typography.titleMedium
-                )
-            }
+            Spacer(Modifier.height(16.dp))
 
-            items(salesList) { sale ->
-                SaleItem(
-                    sale = sale,
-                    fuelName = fuelTypes.find { it.id == sale.fuelTypeId }?.name ?: "Неизвестно",
-                    onEdit = { viewModel.onEditSaleClicked(sale) },
-                    onDelete = { showDeleteSaleDialog = sale }
-                )
-            }
+            Text(
+                "Заказы в смене",
+                style = MaterialTheme.typography.titleMedium
+            )
 
-            if (salesList.isEmpty()) {
-                item {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 32.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            "Пока нет заказов в этой смене",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+            LazyColumn(
+                modifier = Modifier
+                    .weight(1f) // Заполняет всё оставшееся пространство
+                    .fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(salesList) { sale ->
+                    SaleItem(
+                        sale = sale,
+                        fuelName = fuelTypes.find { it.id == sale.fuelTypeId }?.name ?: "Неизвестно",
+                        onEdit = { viewModel.onEditSaleClicked(sale) },
+                        onDelete = { showDeleteSaleDialog = sale }
+                    )
+                }
+
+                if (salesList.isEmpty()) {
+                    item {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 32.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                "Пока нет заказов в этой смене",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                 }
             }
 
-            item {
-                Button(
-                    onClick = { viewModel.endShift() },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.error
-                    ),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text("Завершить смену")
-                }
+            Button(
+                onClick = { viewModel.endShift() },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.error
+                ),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Завершить смену")
             }
         }
     }
