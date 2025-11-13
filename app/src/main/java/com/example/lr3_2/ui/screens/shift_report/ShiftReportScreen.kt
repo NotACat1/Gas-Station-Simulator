@@ -63,40 +63,44 @@ fun ShiftReportScreen(
                 CircularProgressIndicator()
             }
         } else {
-            LazyColumn(
+            Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding)
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                    .padding(horizontal = 16.dp)
             ) {
-                item {
-                    ReportHeader(report = currentReport)
+                Spacer(Modifier.height(16.dp))
+
+                ReportHeader(report = currentReport)
+
+                HorizontalDivider(
+                    modifier = Modifier.padding(vertical = 8.dp),
+                    thickness = DividerDefaults.Thickness, color = MaterialTheme.colorScheme.outlineVariant
+                )
+                Text(
+                    text = "Продажи по топливу",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
+                )
+
+                LazyColumn(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(currentReport.fuelReports) { fuelReport ->
+                        FuelReportItem(report = fuelReport)
+                    }
                 }
 
-                item {
-                    HorizontalDivider(
-                        modifier = Modifier.padding(vertical = 8.dp),
-                        thickness = DividerDefaults.Thickness, color = MaterialTheme.colorScheme.outlineVariant
-                    )
-                    Text(
-                        text = "Продажи по топливу",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
+                HorizontalDivider(
+                    modifier = Modifier.padding(vertical = 12.dp),
+                    thickness = DividerDefaults.Thickness, color = MaterialTheme.colorScheme.outlineVariant
+                )
+                TotalSummary(total = currentReport.totalRevenue)
 
-                items(currentReport.fuelReports) { fuelReport ->
-                    FuelReportItem(report = fuelReport)
-                }
-
-                item {
-                    HorizontalDivider(
-                        modifier = Modifier.padding(vertical = 12.dp),
-                        thickness = DividerDefaults.Thickness, color = MaterialTheme.colorScheme.outlineVariant
-                    )
-                    TotalSummary(total = currentReport.totalRevenue)
-                }
+                Spacer(Modifier.height(16.dp))
             }
         }
     }
